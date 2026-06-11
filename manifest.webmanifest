@@ -1,0 +1,18 @@
+{
+  "name": "个人日程计划与统计",
+  "short_name": "日程统计",
+  "description": "跨设备录入、统计和同步个人日程。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f5ff",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

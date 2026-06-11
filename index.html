@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#7c3aed" />
+    <title>个人日程计划与统计</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Schedule Studio</p>
+          <h1>个人日程计划与统计</h1>
+        </div>
+        <div class="today-chip" id="todayLabel"></div>
+      </header>
+
+      <section class="workspace" aria-label="日程工作区">
+        <div class="calendar-tool" aria-label="日历">
+          <div class="tool-header">
+            <div>
+              <p class="section-kicker">日历</p>
+              <h2 id="monthLabel">本月</h2>
+            </div>
+            <div class="toolbar" aria-label="月份切换">
+              <button class="icon-button" type="button" id="prevMonth" aria-label="上个月">‹</button>
+              <button class="ghost-button" type="button" id="jumpToday">今天</button>
+              <button class="icon-button" type="button" id="nextMonth" aria-label="下个月">›</button>
+            </div>
+          </div>
+          <div class="weekday-grid" aria-hidden="true">
+            <span>一</span>
+            <span>二</span>
+            <span>三</span>
+            <span>四</span>
+            <span>五</span>
+            <span>六</span>
+            <span>日</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <aside class="editor-tool" aria-label="日程编辑">
+          <div class="tool-header compact">
+            <div>
+              <p class="section-kicker">安排</p>
+              <h2 id="formTitle">新增日程</h2>
+            </div>
+            <button class="ghost-button" type="button" id="resetForm">清空</button>
+          </div>
+
+          <form id="scheduleForm" novalidate>
+            <input type="hidden" id="eventId" />
+            <label>
+              日期
+              <input type="date" id="eventDate" required />
+            </label>
+            <div class="time-grid">
+              <label>
+                开始
+                <input type="time" id="startTime" required />
+              </label>
+              <label>
+                结束
+                <input type="time" id="endTime" required />
+              </label>
+            </div>
+            <label>
+              类型
+              <select id="eventType" required></select>
+            </label>
+            <label id="customTypeRow" class="hidden">
+              自定义类型
+              <input type="text" id="customType" maxlength="16" placeholder="例如：阅读" />
+            </label>
+            <label>
+              日程
+              <input type="text" id="eventTitle" maxlength="36" placeholder="例如：整理项目计划" required />
+            </label>
+            <label>
+              备注
+              <textarea id="eventNote" rows="3" maxlength="120" placeholder="可选"></textarea>
+            </label>
+            <p class="form-error" id="formError" role="alert"></p>
+            <button class="primary-button" type="submit" id="submitButton">保存日程</button>
+          </form>
+
+          <div class="day-agenda">
+            <div class="agenda-header">
+              <p class="section-kicker">当天</p>
+              <strong id="selectedDayLabel"></strong>
+            </div>
+          <div id="dayAgendaList" class="agenda-list"></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="sync-tool" aria-label="云端同步">
+        <div class="tool-header sync-header">
+          <div>
+            <p class="section-kicker">同步</p>
+            <h2>多设备录入</h2>
+          </div>
+          <div class="sync-actions">
+            <span class="sync-status" id="syncStatus">本地模式</span>
+            <button class="ghost-button hidden" type="button" id="installApp">安装</button>
+          </div>
+        </div>
+
+        <div class="sync-grid">
+          <label>
+            Supabase 地址
+            <input type="url" id="syncUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" />
+          </label>
+          <label>
+            Anon Key
+            <input type="password" id="syncAnonKey" placeholder="项目 anon public key" autocomplete="off" />
+          </label>
+          <label>
+            同步空间
+            <input type="text" id="syncSpace" maxlength="48" placeholder="例如：my-schedule" autocomplete="off" />
+          </label>
+          <div class="sync-buttons">
+            <button class="primary-button" type="button" id="syncSaveConfig">保存配置</button>
+            <button class="ghost-button" type="button" id="syncNow">立即同步</button>
+          </div>
+        </div>
+        <p class="sync-note" id="syncNote">
+          建议先在 Supabase SQL Editor 中运行项目里的 supabase-schema.sql，再把项目地址、Anon Key 和同步空间填到这里。
+        </p>
+      </section>
+
+      <section class="analytics-tool" aria-label="统计分析">
+        <div class="tool-header analytics-header">
+          <div>
+            <p class="section-kicker">统计</p>
+            <h2 id="periodLabel">时间分布</h2>
+          </div>
+          <div class="analytics-controls">
+            <div class="segmented" role="tablist" aria-label="统计维度">
+              <button type="button" class="segment active" data-mode="day">日</button>
+              <button type="button" class="segment" data-mode="week">周</button>
+              <button type="button" class="segment" data-mode="month">月</button>
+            </div>
+            <input type="date" id="statsAnchor" aria-label="统计日期" />
+          </div>
+        </div>
+
+        <div class="summary-strip">
+          <div>
+            <span>总时长</span>
+            <strong id="totalHours">0 小时</strong>
+          </div>
+          <div>
+            <span>日程数</span>
+            <strong id="eventCount">0</strong>
+          </div>
+          <div>
+            <span>类型数</span>
+            <strong id="typeCount">0</strong>
+          </div>
+        </div>
+
+        <div class="chart-area" id="chartArea"></div>
+        <div class="empty-state hidden" id="statsEmpty">当前范围暂无日程</div>
+      </section>
+    </main>
+
+    <template id="agendaItemTemplate">
+      <article class="agenda-item">
+        <div class="agenda-color"></div>
+        <div class="agenda-main">
+          <strong class="agenda-title"></strong>
+          <span class="agenda-meta"></span>
+        </div>
+        <div class="agenda-actions">
+          <button type="button" class="text-button edit-event">编辑</button>
+          <button type="button" class="text-button danger delete-event">删除</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="./core.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

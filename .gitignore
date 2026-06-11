@@ -1,0 +1,8 @@
+*.zip
+.deploy-check/
+node_modules/
+.vercel/
+.netlify/
+.wrangler/
+.DS_Store
+Thumbs.db
